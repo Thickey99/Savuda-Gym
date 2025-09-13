@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Savuda Gym</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif;}
+body{background:#f5f5f5;color:#333;line-height:1.6;}
+header{background:#222;color:#fff;padding:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;}
+header h1{font-size:1.8rem;}
+header button{margin-left:10px;padding:8px 15px;border:none;border-radius:5px;cursor:pointer;}
+.primary{background:#28a745;color:#fff;}
+.secondary{background:#007bff;color:#fff;}
+section{padding:50px 10%;}
+h2{text-align:center;margin-bottom:20px;}
+.card{background:#fff;padding:20px;margin:10px 0;border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,0.1);}
+button:hover{opacity:0.9;}
+.form-container{max-width:400px;margin:auto;}
+.form-container input, .form-container select{width:100%;padding:10px;margin:10px 0;border-radius:8px;border:1px solid #ccc;}
+.day-plan{background:#f1f1f1;padding:15px;border-radius:8px;margin:10px 0;white-space:pre-line;}
+video,img{max-width:100%;border-radius:10px;margin:10px 0;}
+.hidden{display:none;}
+footer{background:#222;color:#fff;text-align:center;padding:20px;margin-top:50px;}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Savuda Gym</h1>
+<div>
+<button class="secondary" onclick="showSignUp()">Sign Up</button>
+<button class="primary" onclick="showLogin()">Login</button>
+</div>
+</header>
+
+<!-- Home -->
+<section id="home">
+<h2>Welcome to Savuda Gym</h2>
+<div class="card" style="text-align:center; margin-bottom:20px;">
+<h3>"I got fitter" - Joe</h3>
+</div>
+<div class="card" style="text-align:center;">
+<video controls>
+<source src="Video savudagym.mp4" type="video/mp4">
+Your browser does not support the video.
+</video>
+<div style="display:flex; gap:10px; justify-content:center; margin-top:10px;">
+<img src="Before.jpg" alt="Before" style="width:45%;">
+<img src="After.jpg" alt="After" style="width:45%;">
+</div>
+</div>
+</section>
+
+<!-- Sign Up -->
+<section id="signupPage" class="hidden">
+<h2>Sign Up</h2>
+<div class="form-container">
+<input type="text" id="suName" placeholder="Full Name">
+<input type="email" id="suEmail" placeholder="Email">
+<input type="number" id="suAge" placeholder="Age">
+<input type="number" id="suHeight" placeholder="Height (cm)">
+<input type="number" id="suWeight" placeholder="Weight (kg)">
+<select id="suGoal">
+<option value="lose">Lose Fat</option>
+<option value="gain">Gain Muscle</option>
+<option value="fit">Stay Fit</option>
+</select>
+<button class="primary" onclick="signUp()">Sign Up</button>
+</div>
+</section>
+
+<!-- Login -->
+<section id="loginPage" class="hidden">
+<h2>Login</h2>
+<div class="form-container">
+<input type="email" id="liEmail" placeholder="Email">
+<button class="primary" onclick="login()">Login</button>
+</div>
+</section>
+
+<!-- Dashboard -->
+<section id="dashboard" class="hidden">
+<h2 id="welcomeUser"></h2>
+<button class="secondary" onclick="logout()">Logout</button>
+
+<div class="card">
+<video controls>
+<source src="Video savudagym.mp4" type="video/mp4">
+Your browser does not support the video.
+</video>
+<div style="display:flex;gap:10px;">
+<img src="Before.jpg" alt="Before" style="width:48%;">
+<img src="After.jpg" alt="After" style="width:48%;">
+</div>
+</div>
+
+<div class="card">
+<p class="streak">🔥 Streak: <span id="streakCount">0</span> days</p>
+<button class="primary" onclick="markToday()">Mark Today ✅</button>
+</div>
+
+<div class="card day-plan" id="mealPlan"></div>
+<div class="card day-plan" id="workoutPlan"></div>
+
+<div class="card">
+<h3 style="text-align:center;">AI Fitness Assistant</h3>
+<input type="text" id="aiQuestion" placeholder="Ask a fitness/health question...">
+<button onclick="askAIDoctor()">Get Advice</button>
+<div id="aiResponse" style="margin-top:10px;min-height:50px;background:#eee;padding:10px;border-radius:8px;"></div>
+</div>
+</section>
+
+<footer>
+&copy; 2025 Savuda Gym. All rights reserved.
+</footer>
+
+<script>
+let currentUser=null;
+
+// Fully detailed 7-day meal/workout plans
+const dailyPlans={
+lose:[
+{meal:"Breakfast: Oats + chia seeds + blueberries\nLunch: Grilled chicken salad with quinoa, spinach, cherry tomatoes, olive oil\nSnack: 10 almonds + green tea\nDinner: Steamed salmon, broccoli, carrot sticks", workout:"Warm-up 5 min jog\nBodyweight squats 3x15\nPush-ups 3x12\nPlanks 3x45s\nCooldown stretch 5 min"},
+{meal:"Breakfast: Greek yogurt + banana + granola\nLunch: Tuna wrap with lettuce and cucumber\nSnack: Apple + peanut butter\nDinner: Stir-fried tofu with mixed veggies + brown rice", workout:"HIIT 15 min\nBurpees 3x12\nMountain climbers 3x20\nStretching 5 min"},
+{meal:"Breakfast: Egg white omelette + spinach\nLunch: Quinoa salad + grilled chicken\nSnack: Carrot sticks + hummus\nDinner: Grilled salmon + broccoli", workout:"Jog 20 min\nPushups 3x12\nLunges 3x15\nPlanks 3x60s"},
+{meal:"Breakfast: Protein shake + banana\nLunch: Chicken + avocado salad\nSnack: Apple\nDinner: Veggie stir-fry + lean meat", workout:"Circuit training 25 min\nAbs focus 10 min"},
+{meal:"Breakfast: Greek yogurt + berries\nLunch: Lentil soup + salad\nSnack: Mixed nuts\nDinner: Baked fish + spinach", workout:"Cardio 30 min\nDumbbell squats 3x12"},
+{meal:"Breakfast: Oats + protein powder\nLunch: Chicken wrap + veggies\nSnack: Celery sticks + hummus\nDinner: Vegetable curry + brown rice", workout:"Jog 20 min\nPushups 3x15\nCore work 10 min"},
+{meal:"Breakfast: Smoothie bowl\nLunch: Tuna salad\nSnack: Mixed fruits\nDinner: Grilled chicken + roasted veggies", workout:"Yoga/stretching 30 min"}
+],
+gain:[
+{meal:"Breakfast: Eggs + toast\nLunch: Chicken + rice\nSnack: Protein shake\nDinner: Beef stir-fry + veggies", workout:"Pushups 3x15\nSquats 3x15\nCurls 3x12"},
+{meal:"Breakfast: Oatmeal + milk\nLunch: Turkey sandwich\nSnack: Nuts + protein bar\nDinner: Salmon + sweet potato", workout:"Bench press 3x10\nDumbbell rows 3x12\nLunges 3x15"},
+{meal:"Breakfast: Smoothie + oats\nLunch: Chicken salad\nSnack: Yogurt + granola\nDinner: Steak + broccoli", workout:"Deadlifts 3x8\nShoulder press 3x12\nPlanks 3x30s"},
+{meal:"Breakfast: Eggs + avocado\nLunch: Tuna + rice\nSnack: Protein shake\nDinner: Chicken + veggies", workout:"Pull-ups 3x8\nPushups 3x15\nLeg raises 3x12"},
+{meal:"Breakfast: Pancakes + protein\nLunch: Chicken pasta\nSnack: Nuts\nDinner: Salmon + quinoa", workout:"Squats 3x15\nBicep curls 3x12\nCore circuit 15 min"},
+{meal:"Breakfast: Omelette + toast\nLunch: Beef wrap\nSnack: Yogurt\nDinner: Chicken curry + rice", workout:"Chest press 3x10\nRows 3x12\nCardio 20 min"},
+{meal:"Breakfast: Smoothie bowl\nLunch: Chicken + salad\nSnack: Protein bar\nDinner: Grilled fish + veggies", workout:"Yoga/stretching 30 min"}
+],
+fit:[
+{meal:"Breakfast: Oats + fruits\nLunch: Chicken salad\nSnack: Nuts\nDinner: Veggie stir-fry", workout:"Jog 20 min\nStretching 10 min"},
+{meal:"Breakfast: Yogurt + berries\nLunch: Tuna salad\nSnack: Fruit\nDinner: Grilled chicken + rice", workout:"Light weights 20 min\nCore 10 min"},
+{meal:"Breakfast: Eggs + toast\nLunch: Veggie wrap\nSnack: Nuts\nDinner: Salmon + veggies", workout:"Cardio 25 min\nBodyweight exercises"},
+{meal:"Breakfast: Smoothie\nLunch: Chicken + quinoa\nSnack: Yogurt\nDinner: Veggie stir-fry", workout:"Yoga 30 min\nPlanks 3x30s"},
+{meal:"Breakfast: Oatmeal + fruits\nLunch: Lentil soup\nSnack: Almonds\nDinner: Grilled chicken + salad", workout:"Jog 20 min\nDumbbell curls 3x12"},
+{meal:"Breakfast: Eggs + veggies\nLunch: Tuna sandwich\nSnack: Fruit\nDinner: Baked fish + veggies", workout:"HIIT 20 min\nCore exercises"},
+{meal:"Breakfast: Smoothie bowl\nLunch: Chicken salad\nSnack: Yogurt\nDinner: Stir-fry veggies + tofu", workout:"Stretching/Yoga 30 min"}
+]
+};
+
+// Show pages
+function showSignUp(){document.getElementById("home").classList.add("hidden");document.getElementById("signupPage").classList.remove("hidden");document.getElementById("loginPage").classList.add("hidden");}
+function showLogin(){document.getElementById("home").classList.add("hidden");document.getElementById("signupPage").classList.add("hidden");document.getElementById("loginPage").classList.remove("hidden");}
+
+// Sign Up
+function signUp(){
+const user={
+name:document.getElementById("suName").value,
+email:document.getElementById("suEmail").value,
+age:document.getElementById("suAge").value,
+height:document.getElementById("suHeight").value,
+weight:document.getElementById("suWeight").value,
+goal:document.getElementById("suGoal").value,
+streak:0,
+lastCheck:null,
+completedDays:[false,false,false,false,false,false,false]
+};
+localStorage.setItem(user.email,JSON.stringify(user));
+alert("Sign Up Successful! Now Login.");
+showLogin();
+}
+
+// Login
+function login(){
+const email=document.getElementById("liEmail").value;
+const user=JSON.parse(localStorage.getItem(email));
+if(user){currentUser=user;loadDashboard();}else{alert("User not found!");}
+}
+
+// Load Dashboard
+function loadDashboard(){
+document.getElementById("signupPage").classList.add("hidden");
+document.getElementById("loginPage").classList.add("hidden");
+document.getElementById("home").classList.add("hidden");
+document.getElementById("dashboard").classList.remove("hidden");
+document.getElementById("welcomeUser").innerText="Welcome, "+currentUser.name+"!";
+document.getElementById("streakCount").innerText=currentUser.streak;
+showDayPlans();
+}
+
+// Show daily meal & workout
+function showDayPlans(){
+const goalPlans=dailyPlans[currentUser.goal];
+const day=currentUser.completedDays.findIndex(d=>!d);
+if(day===-1){
+document.getElementById("mealPlan").innerHTML="All days completed!";
+document.getElementById("workoutPlan").innerHTML="All days completed!";
+return;
+}
+document.getElementById("mealPlan").innerHTML="<h3>Meal Plan - Day "+(day+1)+"</h3><div>"+goalPlans[day].meal+"</div>";
+document.getElementById("workoutPlan").innerHTML="<h3>Workout Plan - Day "+(day+1)+"</h3><div>"+goalPlans[day].workout+"</div>";
+}
+
+// Mark Today
+function markToday(){
+const today=new Date().toDateString();
+if(currentUser.lastCheck===today){alert("Already marked today ✅");return;}
+const day=currentUser.completedDays.findIndex(d=>!d);
+if(day===-1){alert("All days completed!");return;}
+currentUser.streak++;
+currentUser.lastCheck=today;
+currentUser.completedDays[day]=true;
+localStorage.setItem(currentUser.email,JSON.stringify(currentUser));
+document.getElementById("streakCount").innerText=currentUser.streak;
+showDayPlans();
+}
+
+// Logout
+function logout(){
+currentUser=null;
+document.getElementById("dashboard").classList.add("hidden");
+document.getElementById("home").classList.remove("hidden");
+}
+
+// AI Doctor
+function askAIDoctor(){
+const q=document.getElementById("aiQuestion").value.toLowerCase();
+let res="Stay consistent with workouts, eat balanced meals, and get enough rest.";
+if(q.includes("protein")) res="Include lean meats, eggs, legumes for protein.";
+else if(q.includes("weight loss")) res="Focus on calorie deficit, cardio, and strength training.";
+else if(q.includes("injury")) res="Rest the area and consult a professional if pain persists.";
+document.getElementById("aiResponse").innerText=res;
+document.getElementById("aiQuestion").value="";
+}
+</script>
+</body>
+</html>
